@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
 
@@ -43,11 +43,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [branchId, setBranchId] = useState<string | null>(() => localStorage.getItem(KEY));
   const [perms, setPerms] = useState<Set<string>>(new Set());
   const [roleNames, setRoleNames] = useState<string[]>([]);
-  const [permsLoading, setPermsLoading] = useState(true);
+  const [permsKey, setPermsKey] = useState<string | null>(null);
+
+  const [dataLoading, setDataLoading] = useState(false);
+  const loadedUid = useRef<string | null>(null);
 
   const load = useCallback(async (s: Session | null) => {
-    if (!s) { setProfile(null); setPA(false); setMemberships([]); setOrgs([]); setBranches([]); return; }
+    if (!s) { loadedUid.current = null; setProfile(null); setPA(false); setMemberships([]); setOrgs([]); setBranches([]); return; }
     const uid = s.user.id;
+    // show a loader only when the signed-in person changes, not on hourly token refresh
+    const firstLoad = loadedUid.current !== uid;
+    if (firstLoad) setDataLoading(true);
     const [p, pa, m] = await Promise.all([
       supabase.from("profiles").select("id, full_name, email").eq("id", uid).maybeSingle(),
       supabase.from("platform_admins").select("user_id").eq("user_id", uid).maybeSingle(),
@@ -66,6 +72,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setOrgs((o.data ?? []) as Org[]);
       setBranches((b.data ?? []) as Branch[]);
     } else { setOrgs([]); setBranches([]); }
+    loadedUid.current = uid;
+    if (firstLoad) setDataLoading(false);
   }, []);
 
   useEffect(() => {
@@ -94,8 +102,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // permissions are enforced in the database; the app uses them only to choose what to show
   useEffect(() => {
-    if (!orgId || !curBranchId) { setPerms(new Set()); setRoleNames([]); setPermsLoading(false); return; }
-    let live = true; setPermsLoading(true);
+    const key = `${orgId}|${curBranchId}`;
+    if (!orgId || !curBranchId) { setPerms(new Set()); setRoleNames([]); setPermsKey(key); return; }
+    let live = true;
     Promise.all([
       supabase.rpc("my_permissions", { _org: orgId, _branch: curBranchId }),
       supabase.rpc("my_roles", { _org: orgId, _branch: curBranchId }),
@@ -103,20 +112,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!live) return;
       setPerms(new Set(((p.data ?? []) as { module: string; action: string }[]).map((x) => `${x.module}.${x.action}`)));
       setRoleNames(((r.data ?? []) as { name: string }[]).map((x) => x.name));
-      setPermsLoading(false);
+      setPermsKey(key);
     });
     return () => { live = false; };
   }, [orgId, curBranchId, memberships]);
+  // perms are "loading" until they match the branch on screen, so guards never act on stale perms
+  const permsLoading = permsKey !== `${orgId}|${curBranchId}`;
 
   const value = useMemo<Ctx>(() => ({
-    session, loading, profile, isPlatformAdmin, memberships, orgs, branches,
+    session, loading: loading || dataLoading, profile, isPlatformAdmin, memberships, orgs, branches,
     orgId, branchId: currentBranch?.id ?? null, currentOrg, currentBranch, isOrgAdmin,
-    perms, roleNames, permsLoading,
+    perms, roleNames, permsLoading: permsLoading || dataLoading,
     can: (module, action = "view") => perms.has(`${module}.${action}`),
     setBranch: (id) => { setBranchId(id); localStorage.setItem(KEY, id); },
     refresh: () => load(session),
     signOut: async () => { localStorage.removeItem(KEY); await supabase.auth.signOut(); },
-  }), [session, loading, profile, isPlatformAdmin, memberships, orgs, branches, orgId, currentBranch, currentOrg, isOrgAdmin, perms, roleNames, permsLoading, load]);
+  }), [session, loading, dataLoading, profile, isPlatformAdmin, memberships, orgs, branches, orgId, currentBranch, currentOrg, isOrgAdmin, perms, roleNames, permsLoading, load]);
 
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }
