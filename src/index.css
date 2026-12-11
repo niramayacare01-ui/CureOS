@@ -13,3 +13,9 @@
   .th { @apply px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500; }
   .td { @apply px-4 py-3 text-sm; }
 }
+
+@media print {
+  .no-print, header, nav { display: none !important; }
+  main { padding: 0 !important; }
+  body { background: white; }
+}

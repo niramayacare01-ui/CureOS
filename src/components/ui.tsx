@@ -54,11 +54,11 @@ export function Pagination({ page, pageSize, total, onPage }: { page: number; pa
     </div>
   );
 }
-export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" role="dialog" aria-modal="true" aria-label={title}
       onKeyDown={(e) => e.key === "Escape" && onClose()}>
-      <div className="card max-h-[90vh] w-full max-w-lg overflow-y-auto p-6">
+      <div className={`card max-h-[90vh] w-full ${wide ? "max-w-3xl" : "max-w-lg"} overflow-y-auto p-6`}>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">{title}</h2>
           <button className="btn-ghost px-2 py-1" onClick={onClose} aria-label="Close">✕</button>
@@ -75,4 +75,36 @@ export function CopyLink({ link }: { link: string }) {
       <button className="btn-secondary w-full" onClick={() => navigator.clipboard.writeText(link)}>Copy link</button>
     </div>
   );
+}
+
+export function Tabs({ tabs, value, onChange }: { tabs: { key: string; label: string }[]; value: string; onChange: (k: string) => void }) {
+  return (
+    <div className="mb-4 flex flex-wrap gap-1 border-b border-slate-200" role="tablist">
+      {tabs.map((t) => (
+        <button key={t.key} role="tab" aria-selected={value === t.key} onClick={() => onChange(t.key)}
+          className={`-mb-px border-b-2 px-3 py-2 text-sm ${value === t.key ? "border-brand-700 font-medium text-brand-800" : "border-transparent text-slate-600 hover:text-slate-900"}`}>{t.label}</button>
+      ))}
+    </div>
+  );
+}
+export function Badge({ kind = "slate", children }: { kind?: "slate" | "green" | "red" | "amber" | "blue"; children: ReactNode }) {
+  const cls = { slate: "bg-slate-100 text-slate-700", green: "bg-green-100 text-green-800", red: "bg-red-100 text-red-800", amber: "bg-amber-100 text-amber-900", blue: "bg-blue-100 text-blue-800" }[kind];
+  return <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${cls}`}>{children}</span>;
+}
+export function Field({ label, htmlFor, children, hint }: { label: string; htmlFor?: string; children: ReactNode; hint?: string }) {
+  return <div><label className="label" htmlFor={htmlFor}>{label}</label>{children}{hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}</div>;
+}
+export function Loadable({ loading, error, onRetry, empty, emptyTitle = "Nothing here yet", children }: { loading: boolean; error: string; onRetry?: () => void; empty?: boolean; emptyTitle?: string; children: ReactNode }) {
+  if (error) return <ErrorState message={error} onRetry={onRetry} />;
+  if (loading) return <Spinner />;
+  if (empty) return <EmptyState title={emptyTitle} />;
+  return <>{children}</>;
+}
+export function StatusBadge({ s }: { s: string }) {
+  const map: Record<string, "slate" | "green" | "red" | "amber" | "blue"> = {
+    booked: "blue", checked_in: "amber", in_consult: "amber", completed: "green", cancelled: "slate", no_show: "red",
+    draft: "amber", signed: "green", open: "blue", finalised: "green", pending: "amber", approved: "green", rejected: "red",
+    ordered: "blue", collected: "amber", received: "amber", resulted: "amber", verified: "blue", dispensed: "green", partial: "amber",
+  };
+  return <Badge kind={map[s] ?? "slate"}>{s.replace(/_/g, " ")}</Badge>;
 }

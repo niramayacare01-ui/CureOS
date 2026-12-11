@@ -13,7 +13,7 @@ export default function AppShell() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3">
+      <header className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3">
         <div className="flex items-center gap-3">
           <span className="text-lg font-bold text-brand-800">CureOS</span>
           <span className="hidden text-sm text-slate-400 sm:inline">Hospital OS</span>
@@ -38,15 +38,17 @@ export default function AppShell() {
         </div>
       </header>
       <div className="flex flex-1 flex-col md:flex-row">
-        <nav className="border-b border-slate-200 bg-white p-3 md:w-56 md:border-b-0 md:border-r" aria-label="Main">
+        <nav className="no-print border-b border-slate-200 bg-white p-3 md:w-56 md:border-b-0 md:border-r" aria-label="Main">
           <NavLink to="/" end className={link}>Home</NavLink>
+          {a.can("registration") && <NavLink to="/patients/new" className={link}>+ Register patient</NavLink>}
           {MODULES.filter((m) => m.key !== "audit" && a.can(m.key)).length > 0 && (<>
             <p className="mt-4 px-3 text-xs font-semibold uppercase text-slate-400">Modules</p>
-            {MODULES.filter((m) => m.key !== "audit" && a.can(m.key)).map((m) => <NavLink key={m.key} to={`/m/${m.key}`} className={link}>{m.name}</NavLink>)}
+            {MODULES.filter((m) => m.key !== "audit" && a.can(m.key)).map((m) => <NavLink key={m.key} to={m.path ?? `/m/${m.key}`} className={link}>{m.name}</NavLink>)}
           </>)}
           {(a.can("admin") || a.can("audit")) && (<>
             <p className="mt-4 px-3 text-xs font-semibold uppercase text-slate-400">Organisation</p>
             {a.can("admin") && <NavLink to="/admin/users" className={link}>Users</NavLink>}
+            {a.can("admin") && <NavLink to="/admin/masters" className={link}>Masters & settings</NavLink>}
             {a.can("admin") && <NavLink to="/admin/roles" className={link}>Roles & permissions</NavLink>}
             {a.isOrgAdmin && <NavLink to="/admin/branches" className={link}>Branches & departments</NavLink>}
             {a.can("audit") && <NavLink to="/admin/audit" className={link}>Audit log</NavLink>}

@@ -14,6 +14,24 @@ import Branches from "./pages/admin/Branches";
 import Roles from "./pages/admin/Roles";
 import Audit from "./pages/admin/Audit";
 import ModulePlaceholder from "./pages/ModulePlaceholder";
+import Masters from "./pages/admin/masters/Masters";
+import Patients from "./pages/registration/Patients";
+import Register from "./pages/registration/Register";
+import PatientDetail from "./pages/registration/PatientDetail";
+import UhidCard from "./pages/registration/UhidCard";
+import Appointments from "./pages/appointments/Appointments";
+import Queue from "./pages/appointments/Queue";
+import Displays from "./pages/appointments/Displays";
+import PublicDisplay from "./pages/appointments/PublicDisplay";
+import Consult from "./pages/opd/Consult";
+import RxPrint from "./pages/opd/RxPrint";
+import Billing from "./pages/billing/Billing";
+import BillDetail from "./pages/billing/BillDetail";
+import { BillPrint, ReceiptPrint } from "./pages/billing/BillPrint";
+import Pharmacy from "./pages/pharmacy/Pharmacy";
+import Lab from "./pages/lab/Lab";
+import LabReport from "./pages/lab/LabReport";
+
 
 function RequireAuth({ children }: { children: JSX.Element }) {
   const { session, loading } = useAuth();
@@ -46,12 +64,30 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/set-password" element={<SetPassword />} />
+      <Route path="/display/:id" element={<PublicDisplay />} />
       <Route element={<RequireAuth><AppShell /></RequireAuth>}>
         <Route index element={<Home />} />
         <Route path="org/:orgId" element={<OrgView />} />
         <Route path="admin/users" element={<RequirePerm module="admin"><Users /></RequirePerm>} />
         <Route path="admin/roles" element={<RequirePerm module="admin"><Roles /></RequirePerm>} />
         <Route path="admin/audit" element={<RequirePerm module="audit"><Audit /></RequirePerm>} />
+        <Route path="admin/masters" element={<RequirePerm module="admin" action="view"><Masters /></RequirePerm>} />
+        <Route path="patients" element={<RequirePerm module="registration" action="view"><Patients /></RequirePerm>} />
+        <Route path="patients/new" element={<RequirePerm module="registration" action="create"><Register /></RequirePerm>} />
+        <Route path="patients/:id" element={<RequirePerm module="registration" action="view"><PatientDetail /></RequirePerm>} />
+        <Route path="patients/:id/card" element={<RequirePerm module="registration" action="view"><UhidCard /></RequirePerm>} />
+        <Route path="appointments" element={<RequirePerm module="appointments" action="view"><Appointments /></RequirePerm>} />
+        <Route path="appointments/displays" element={<RequirePerm module="appointments" action="view"><Displays /></RequirePerm>} />
+        <Route path="queue" element={<RequirePerm module="appointments" action="view"><Queue /></RequirePerm>} />
+        <Route path="opd/:visitId" element={<RequirePerm module="opd_emr" action="view"><Consult /></RequirePerm>} />
+        <Route path="rx/print/:visitId" element={<RequirePerm module="prescriptions" action="view"><RxPrint /></RequirePerm>} />
+        <Route path="billing" element={<RequirePerm module="billing" action="view"><Billing /></RequirePerm>} />
+        <Route path="billing/:id" element={<RequirePerm module="billing" action="view"><BillDetail /></RequirePerm>} />
+        <Route path="billing/:id/print" element={<RequirePerm module="billing" action="view"><BillPrint /></RequirePerm>} />
+        <Route path="billing/receipt/:id" element={<RequirePerm module="billing" action="view"><ReceiptPrint /></RequirePerm>} />
+        <Route path="pharmacy" element={<RequirePerm module="pharmacy" action="view"><Pharmacy /></RequirePerm>} />
+        <Route path="lab" element={<RequirePerm module="lab" action="view"><Lab /></RequirePerm>} />
+        <Route path="lab/report/:id" element={<RequirePerm module="lab" action="view"><LabReport /></RequirePerm>} />
         <Route path="m/:module" element={<PermFromParam />} />
         <Route path="admin/branches" element={<RequireOrgAdmin><Branches /></RequireOrgAdmin>} />
         <Route path="platform" element={<RequirePlatform><Organisations /></RequirePlatform>} />
