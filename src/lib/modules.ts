@@ -1,0 +1,22 @@
+// Module catalogue shown on role home pages. Keys match public.modules.
+export type ModuleInfo = { key: string; name: string; blurb: string; stage: string; path?: string };
+export const MODULES: ModuleInfo[] = [
+  { key: "registration", name: "Patient registration", blurb: "Register patients, UHID cards, search", stage: "P04" },
+  { key: "appointments", name: "Appointments & queue", blurb: "Slots, tokens and the live queue", stage: "P05" },
+  { key: "opd_emr", name: "Clinical notes (EMR)", blurb: "OPD consultation and notes", stage: "P06" },
+  { key: "prescriptions", name: "Prescriptions", blurb: "Generic-first prescribing with safety checks", stage: "P07" },
+  { key: "billing", name: "Billing", blurb: "Bills, receipts and the cash desk", stage: "P08" },
+  { key: "pharmacy", name: "Pharmacy", blurb: "Dispensing, batches and stock", stage: "P09" },
+  { key: "lab", name: "Laboratory", blurb: "Samples, results and sign-off", stage: "P10" },
+  { key: "radiology", name: "Radiology", blurb: "Orders, worklist and reports", stage: "P11" },
+  { key: "nursing", name: "Nursing", blurb: "Vitals, MAR and handover", stage: "P13" },
+  { key: "insurance", name: "Insurance desk", blurb: "Pre-auth, queries and claims", stage: "P18" },
+  { key: "inventory", name: "Inventory & stores", blurb: "Indents, purchase and stock", stage: "P19" },
+  { key: "hr", name: "HR & rosters", blurb: "Staff, credentials and rosters", stage: "P20" },
+  { key: "quality", name: "Quality", blurb: "Incidents and NABH indicators", stage: "P21" },
+  { key: "mis", name: "Reports & MIS", blurb: "Census, revenue and turnaround", stage: "P21" },
+  { key: "medical_records", name: "Medical records", blurb: "Record requests and release", stage: "P15" },
+  { key: "audit", name: "Audit log", blurb: "Every change, view, export and print", stage: "P02", path: "/admin/audit" },
+];
+export const ACTIONS = ["view", "create", "edit", "approve", "export", "print"] as const;
+export const moduleName = (k: string) => (k === "admin" ? "Administration" : MODULES.find((m) => m.key === k)?.name ?? k);

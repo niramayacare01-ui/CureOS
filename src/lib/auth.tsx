@@ -20,6 +20,10 @@ type Ctx = {
   currentOrg: Org | null;
   currentBranch: Branch | null;
   isOrgAdmin: boolean;
+  perms: Set<string>;           // "module.action" for the current branch
+  roleNames: string[];
+  permsLoading: boolean;
+  can: (module: string, action?: string) => boolean;
   setBranch: (branchId: string) => void;
   refresh: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -37,6 +41,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [orgs, setOrgs] = useState<Org[]>([]);
   const [branches, setBranches] = useState<Branch[]>([]);
   const [branchId, setBranchId] = useState<string | null>(() => localStorage.getItem(KEY));
+  const [perms, setPerms] = useState<Set<string>>(new Set());
+  const [roleNames, setRoleNames] = useState<string[]>([]);
+  const [permsLoading, setPermsLoading] = useState(true);
 
   const load = useCallback(async (s: Session | null) => {
     if (!s) { setProfile(null); setPA(false); setMemberships([]); setOrgs([]); setBranches([]); return; }
@@ -81,15 +88,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const currentBranch = branches.find((b) => b.id === branchId) ?? null;
   const currentOrg = orgs.find((o) => o.id === currentBranch?.org_id) ?? null;
   const orgId = currentOrg?.id ?? null;
-  const isOrgAdmin = !!orgId && memberships.some((m) => m.org_id === orgId && m.is_org_admin);
+  const flagAdmin = !!orgId && memberships.some((m) => m.org_id === orgId && m.is_org_admin);
+  const isOrgAdmin = flagAdmin || roleNames.includes("Org admin");
+  const curBranchId = currentBranch?.id ?? null;
+
+  // permissions are enforced in the database; the app uses them only to choose what to show
+  useEffect(() => {
+    if (!orgId || !curBranchId) { setPerms(new Set()); setRoleNames([]); setPermsLoading(false); return; }
+    let live = true; setPermsLoading(true);
+    Promise.all([
+      supabase.rpc("my_permissions", { _org: orgId, _branch: curBranchId }),
+      supabase.rpc("my_roles", { _org: orgId, _branch: curBranchId }),
+    ]).then(([p, r]) => {
+      if (!live) return;
+      setPerms(new Set(((p.data ?? []) as { module: string; action: string }[]).map((x) => `${x.module}.${x.action}`)));
+      setRoleNames(((r.data ?? []) as { name: string }[]).map((x) => x.name));
+      setPermsLoading(false);
+    });
+    return () => { live = false; };
+  }, [orgId, curBranchId, memberships]);
 
   const value = useMemo<Ctx>(() => ({
     session, loading, profile, isPlatformAdmin, memberships, orgs, branches,
     orgId, branchId: currentBranch?.id ?? null, currentOrg, currentBranch, isOrgAdmin,
+    perms, roleNames, permsLoading,
+    can: (module, action = "view") => perms.has(`${module}.${action}`),
     setBranch: (id) => { setBranchId(id); localStorage.setItem(KEY, id); },
     refresh: () => load(session),
     signOut: async () => { localStorage.removeItem(KEY); await supabase.auth.signOut(); },
-  }), [session, loading, profile, isPlatformAdmin, memberships, orgs, branches, orgId, currentBranch, currentOrg, isOrgAdmin, load]);
+  }), [session, loading, profile, isPlatformAdmin, memberships, orgs, branches, orgId, currentBranch, currentOrg, isOrgAdmin, perms, roleNames, permsLoading, load]);
 
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }

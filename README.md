@@ -14,15 +14,16 @@ Hierarchy: platform › organisation (hospital group) › branch › department.
 | # | Stage | Status |
 |---|-------|--------|
 | P01 | Foundation and multi-tenancy | ✅ Done |
-| P02 | Roles, permissions, audit | Next |
-| P03–P28 | See blueprint | Planned |
+| P02 | Roles, permissions, audit | ✅ Done |
+| P03 | Masters and settings | Next |
+| P04–P28 | See blueprint | Planned |
 
 ## Rules every change follows
 
 1. Every tenant table has `org_id` (and `branch_id` where relevant) with row-level security.
 2. Permissions are checked on the server, never only in the UI.
 3. Clinical and financial records are never hard deleted.
-4. Audit log for create, update, view, export and print (from P02).
+4. Append-only audit log for create, update, view, export and print.
 5. Money in paise as integers, INR, Asia/Kolkata, dates DD-MMM-YYYY.
 6. AI output is always a labelled draft that a qualified user signs.
 7. Invented demo data only.

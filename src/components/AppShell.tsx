@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth, useIdleTimeout } from "../lib/auth";
+import { MODULES } from "../lib/modules";
 
 export default function AppShell() {
   const a = useAuth();
@@ -39,10 +40,16 @@ export default function AppShell() {
       <div className="flex flex-1 flex-col md:flex-row">
         <nav className="border-b border-slate-200 bg-white p-3 md:w-56 md:border-b-0 md:border-r" aria-label="Main">
           <NavLink to="/" end className={link}>Home</NavLink>
-          {a.isOrgAdmin && (<>
+          {MODULES.filter((m) => m.key !== "audit" && a.can(m.key)).length > 0 && (<>
+            <p className="mt-4 px-3 text-xs font-semibold uppercase text-slate-400">Modules</p>
+            {MODULES.filter((m) => m.key !== "audit" && a.can(m.key)).map((m) => <NavLink key={m.key} to={`/m/${m.key}`} className={link}>{m.name}</NavLink>)}
+          </>)}
+          {(a.can("admin") || a.can("audit")) && (<>
             <p className="mt-4 px-3 text-xs font-semibold uppercase text-slate-400">Organisation</p>
-            <NavLink to="/admin/users" className={link}>Users</NavLink>
-            <NavLink to="/admin/branches" className={link}>Branches & departments</NavLink>
+            {a.can("admin") && <NavLink to="/admin/users" className={link}>Users</NavLink>}
+            {a.can("admin") && <NavLink to="/admin/roles" className={link}>Roles & permissions</NavLink>}
+            {a.isOrgAdmin && <NavLink to="/admin/branches" className={link}>Branches & departments</NavLink>}
+            {a.can("audit") && <NavLink to="/admin/audit" className={link}>Audit log</NavLink>}
           </>)}
           {a.isPlatformAdmin && (<>
             <p className="mt-4 px-3 text-xs font-semibold uppercase text-slate-400">Platform</p>

@@ -1,24 +1,11 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { supabase } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
-import { EmptyState, ErrorState, PageHeader, Spinner } from "../components/ui";
+import { MODULES } from "../lib/modules";
+import { EmptyState, PageHeader, Spinner } from "../components/ui";
 
-type Dept = { id: string; name: string; kind: string };
-
+// Each role gets its own home: only the modules that role can open.
 export default function Home() {
   const a = useAuth();
-  const [depts, setDepts] = useState<Dept[] | null>(null);
-  const [err, setErr] = useState("");
-
-  async function load() {
-    if (!a.branchId) return;
-    setErr(""); setDepts(null);
-    const { data, error } = await supabase.from("departments").select("id, name, kind")
-      .eq("branch_id", a.branchId).eq("is_active", true).order("name");
-    if (error) setErr("Could not load departments."); else setDepts(data as Dept[]);
-  }
-  useEffect(() => { load(); }, [a.branchId]);
 
   if (!a.currentBranch) {
     return (
@@ -38,27 +25,29 @@ export default function Home() {
       </div>
     );
   }
+  if (a.permsLoading) return <Spinner />;
 
+  const mods = MODULES.filter((m) => a.can(m.key));
+  const roleLabel = a.isOrgAdmin ? "Organisation admin" : a.roleNames.join(" · ");
   return (
     <div>
-      <PageHeader title={a.currentBranch.name} subtitle={`${a.currentOrg?.name ?? ""}${a.currentBranch.city ? " · " + a.currentBranch.city : ""}`} />
+      <PageHeader title={`Welcome${a.profile?.full_name ? ", " + a.profile.full_name.split(" ")[0] : ""}`}
+        subtitle={`${roleLabel || "No role assigned"} · ${a.currentBranch.name}, ${a.currentOrg?.name ?? ""}`} />
       {a.currentOrg?.is_demo && <p className="mb-4 inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900">Demo hospital — invented data only</p>}
-      <div className="card">
-        <div className="border-b border-slate-200 px-4 py-3 font-medium">Departments</div>
-        {err ? <ErrorState message={err} onRetry={load} /> : !depts ? <Spinner /> : depts.length === 0 ? (
-          <EmptyState title="No departments yet">{a.isOrgAdmin ? <Link className="text-brand-700 underline" to="/admin/branches">Add departments</Link> : "Your administrator can add them."}</EmptyState>
-        ) : (
-          <ul className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
-            {depts.map((d) => (
-              <li key={d.id} className="rounded-lg border border-slate-200 p-3">
-                <p className="font-medium">{d.name}</p>
-                <p className="text-xs capitalize text-slate-500">{d.kind}</p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      <p className="mt-6 text-sm text-slate-500">Patient registration, appointments, OPD and billing modules arrive in the next build stages.</p>
+      {mods.length === 0 ? (
+        <div className="card"><EmptyState title="No modules yet">You have no role at this branch. Ask your administrator to assign one.</EmptyState></div>
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {mods.map((m) => (
+            <li key={m.key}>
+              <Link to={m.path ?? `/m/${m.key}`} className="card block h-full p-4 transition hover:border-brand-600">
+                <p className="font-medium text-slate-900">{m.name}</p>
+                <p className="mt-1 text-sm text-slate-500">{m.blurb}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
