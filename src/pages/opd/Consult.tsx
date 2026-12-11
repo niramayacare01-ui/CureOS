@@ -174,7 +174,8 @@ function Orders({ visit, noteId, disabled }: { visit: any; noteId: string; disab
   async function add(s: any) {
     setErr("");
     const lt = s.kind === "lab" ? (await supabase.from("lab_tests").select("id").eq("service_id", s.id).maybeSingle()).data : null;
-    const { error } = await supabase.from("orders").insert({ org_id: visit.org_id, branch_id: visit.branch_id, patient_id: visit.patient_id, visit_id: visit.id, note_id: noteId, kind: s.kind, service_id: s.id, lab_test_id: lt?.id ?? null, description: s.name, priority: prio });
+    const rxe = s.kind === "radiology" ? (await supabase.from("radiology_exams").select("id").eq("service_id", s.id).maybeSingle()).data : null;
+    const { error } = await supabase.from("orders").insert({ org_id: visit.org_id, branch_id: visit.branch_id, patient_id: visit.patient_id, visit_id: visit.id, note_id: noteId, kind: s.kind, service_id: s.id, lab_test_id: lt?.id ?? null, radiology_exam_id: rxe?.id ?? null, description: s.name, priority: prio });
     if (error) setErr(friendlyError(error)); else { setQ(""); setRes([]); l.reload(); }
   }
   async function cancel(o: any) {
@@ -217,7 +218,8 @@ function Templates({ note, onApply, visit, onOrders }: { note: Note; onApply: (p
       const s = (await supabase.from("services").select("id, name, kind").eq("id", sid).single()).data;
       if (!s) continue;
       const lt = s.kind === "lab" ? (await supabase.from("lab_tests").select("id").eq("service_id", s.id).maybeSingle()).data : null;
-      await supabase.from("orders").insert({ org_id: visit.org_id, branch_id: visit.branch_id, patient_id: visit.patient_id, visit_id: visit.id, note_id: note.id, kind: s.kind, service_id: s.id, lab_test_id: lt?.id ?? null, description: s.name });
+      const rxe = s.kind === "radiology" ? (await supabase.from("radiology_exams").select("id").eq("service_id", s.id).maybeSingle()).data : null;
+      await supabase.from("orders").insert({ org_id: visit.org_id, branch_id: visit.branch_id, patient_id: visit.patient_id, visit_id: visit.id, note_id: note.id, kind: s.kind, service_id: s.id, lab_test_id: lt?.id ?? null, radiology_exam_id: rxe?.id ?? null, description: s.name });
     }
     if ((b.service_ids ?? []).length) onOrders();
     setOpen(false);

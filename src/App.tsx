@@ -31,6 +31,12 @@ import { BillPrint, ReceiptPrint } from "./pages/billing/BillPrint";
 import Pharmacy from "./pages/pharmacy/Pharmacy";
 import Lab from "./pages/lab/Lab";
 import LabReport from "./pages/lab/LabReport";
+import Radiology from "./pages/radiology/Radiology";
+import RadReport from "./pages/radiology/RadReport";
+import Ipd from "./pages/ipd/Ipd";
+import Admission from "./pages/ipd/Admission";
+import NursingChart, { NursingStation } from "./pages/nursing/Nursing";
+import Rounds, { RoundsList } from "./pages/rounds/Rounds";
 
 
 function RequireAuth({ children }: { children: JSX.Element }) {
@@ -88,6 +94,14 @@ export default function App() {
         <Route path="pharmacy" element={<RequirePerm module="pharmacy" action="view"><Pharmacy /></RequirePerm>} />
         <Route path="lab" element={<RequirePerm module="lab" action="view"><Lab /></RequirePerm>} />
         <Route path="lab/report/:id" element={<RequirePerm module="lab" action="view"><LabReport /></RequirePerm>} />
+        <Route path="radiology" element={<RequirePerm module="radiology" action="view"><Radiology /></RequirePerm>} />
+        <Route path="radiology/report/:id" element={<RequirePerm module="radiology" action="view"><RadReport /></RequirePerm>} />
+        <Route path="ipd" element={<RequirePerm module="ipd" action="view"><Ipd /></RequirePerm>} />
+        <Route path="ipd/:id" element={<RequirePerm module="ipd" action="view"><Admission /></RequirePerm>} />
+        <Route path="nursing" element={<RequirePerm module="nursing" action="view"><NursingStation /></RequirePerm>} />
+        <Route path="nursing/:id" element={<RequirePerm module="nursing" action="view"><NursingChart /></RequirePerm>} />
+        <Route path="rounds" element={<RequirePerm module="ipd" action="view"><RoundsList /></RequirePerm>} />
+        <Route path="rounds/:id" element={<RequirePerm module="ipd" action="view"><Rounds /></RequirePerm>} />
         <Route path="m/:module" element={<PermFromParam />} />
         <Route path="admin/branches" element={<RequireOrgAdmin><Branches /></RequireOrgAdmin>} />
         <Route path="platform" element={<RequirePlatform><Organisations /></RequirePlatform>} />

@@ -39,7 +39,7 @@ export default function Home() {
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {mods.map((m) => (
-            <li key={m.key}>
+            <li key={m.key + (m.path ?? "")}>
               <Link to={m.path ?? `/m/${m.key}`} className="card block h-full p-4 transition hover:border-brand-600">
                 <p className="font-medium text-slate-900">{m.name}</p>
                 <p className="mt-1 text-sm text-slate-500">{m.blurb}</p>
