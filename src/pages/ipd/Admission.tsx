@@ -40,6 +40,7 @@ export default function Admission() {
             {active && a.can("nursing", "view") && <Link className="btn-secondary" to={`/nursing/${id}`}>Nursing chart</Link>}
             {active && a.can("ipd", "view") && <Link className="btn-secondary" to={`/rounds/${id}`}>Rounds & orders</Link>}
             {active && a.can("ipd", "edit") && <button className="btn-secondary" onClick={() => setXfer(true)}>Transfer bed</button>}
+            {adm.status !== "cancelled" && <Link className={adm.status === "discharge_ordered" ? "btn-primary" : "btn-secondary"} to={`/ipd/${id}/discharge`}>{adm.status === "discharged" ? "Discharge summary" : "Discharge"}</Link>}
             {adm.status === "admitted" && a.can("ipd", "approve") && <button className="btn-ghost" onClick={cancel}>Cancel admission</button>}
           </div>} />
         {msg && <Alert kind={msg.k}>{msg.t}</Alert>}

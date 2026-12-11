@@ -12,6 +12,8 @@ export const MODULES: ModuleInfo[] = [
   { key: "ipd", name: "Admissions & beds", blurb: "Bed board, admissions, transfers", stage: "P12", path: "/ipd" },
   { key: "ipd", name: "Ward rounds", blurb: "Progress notes, orders and consults", stage: "P14", path: "/rounds" },
   { key: "nursing", name: "Nursing station", blurb: "Vitals, NEWS2, MAR and handover", stage: "P13", path: "/nursing" },
+  { key: "emergency", name: "Emergency", blurb: "Triage, tracking board, MLC and ambulance log", stage: "P16", path: "/emergency" },
+  { key: "ot", name: "Operation theatre", blurb: "Bookings, WHO checklist, implants and utilisation", stage: "P17", path: "/ot" },
   { key: "insurance", name: "Insurance desk", blurb: "Pre-auth, queries and claims", stage: "P18" },
   { key: "inventory", name: "Inventory & stores", blurb: "Indents, purchase and stock", stage: "P19" },
   { key: "hr", name: "HR & rosters", blurb: "Staff, credentials and rosters", stage: "P20" },

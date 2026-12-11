@@ -33,6 +33,11 @@ import Lab from "./pages/lab/Lab";
 import LabReport from "./pages/lab/LabReport";
 import Radiology from "./pages/radiology/Radiology";
 import RadReport from "./pages/radiology/RadReport";
+import Discharge, { DischargePrint } from "./pages/ipd/Discharge";
+import Emergency from "./pages/er/Emergency";
+import ErCase from "./pages/er/ErCase";
+import Ot from "./pages/ot/Ot";
+import OtCase from "./pages/ot/OtCase";
 import Ipd from "./pages/ipd/Ipd";
 import Admission from "./pages/ipd/Admission";
 import NursingChart, { NursingStation } from "./pages/nursing/Nursing";
@@ -98,6 +103,12 @@ export default function App() {
         <Route path="radiology/report/:id" element={<RequirePerm module="radiology" action="view"><RadReport /></RequirePerm>} />
         <Route path="ipd" element={<RequirePerm module="ipd" action="view"><Ipd /></RequirePerm>} />
         <Route path="ipd/:id" element={<RequirePerm module="ipd" action="view"><Admission /></RequirePerm>} />
+        <Route path="ipd/:id/discharge" element={<RequirePerm module="ipd" action="view"><Discharge /></RequirePerm>} />
+        <Route path="ipd/:id/discharge/print" element={<RequirePerm module="ipd" action="view"><DischargePrint /></RequirePerm>} />
+        <Route path="emergency" element={<RequirePerm module="emergency" action="view"><Emergency /></RequirePerm>} />
+        <Route path="emergency/:id" element={<RequirePerm module="emergency" action="view"><ErCase /></RequirePerm>} />
+        <Route path="ot" element={<RequirePerm module="ot" action="view"><Ot /></RequirePerm>} />
+        <Route path="ot/:id" element={<RequirePerm module="ot" action="view"><OtCase /></RequirePerm>} />
         <Route path="nursing" element={<RequirePerm module="nursing" action="view"><NursingStation /></RequirePerm>} />
         <Route path="nursing/:id" element={<RequirePerm module="nursing" action="view"><NursingChart /></RequirePerm>} />
         <Route path="rounds" element={<RequirePerm module="ipd" action="view"><RoundsList /></RequirePerm>} />

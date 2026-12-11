@@ -165,7 +165,7 @@ function MedOrderForm({ adm, verbal, onClose, onDone }: { adm: any; verbal: bool
   );
 }
 
-function InvOrders({ adm, active }: { adm: any; active: boolean }) {
+export function InvOrders({ adm, active }: { adm: any; active: boolean }) {
   const a = useAuth(); const [q, setQ] = useState(""); const [res, setRes] = useState<any[]>([]); const [prio, setPrio] = useState("routine"); const [err, setErr] = useState("");
   const l = useLoad(async () => {
     const [o, lab, rad] = await Promise.all([
