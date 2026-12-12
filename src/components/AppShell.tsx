@@ -41,6 +41,7 @@ export default function AppShell() {
         <nav className="no-print border-b border-slate-200 bg-white p-3 md:w-56 md:border-b-0 md:border-r" aria-label="Main">
           <NavLink to="/" end className={link}>Home</NavLink>
           {a.can("registration") && <NavLink to="/patients/new" className={link}>+ Register patient</NavLink>}
+          {a.branchId && <NavLink to="/report-incident" className={link}>⚠ Report incident</NavLink>}
           {MODULES.filter((m) => m.key !== "audit" && a.can(m.key)).length > 0 && (<>
             <p className="mt-4 px-3 text-xs font-semibold uppercase text-slate-400">Modules</p>
             {MODULES.filter((m) => m.key !== "audit" && a.can(m.key)).map((m) => <NavLink key={m.key + (m.path ?? "")} to={m.path ?? `/m/${m.key}`} className={link}>{m.name}</NavLink>)}

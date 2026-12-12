@@ -42,6 +42,14 @@ import Ipd from "./pages/ipd/Ipd";
 import Admission from "./pages/ipd/Admission";
 import NursingChart, { NursingStation } from "./pages/nursing/Nursing";
 import Rounds, { RoundsList } from "./pages/rounds/Rounds";
+import Insurance from "./pages/insurance/Insurance";
+import Claim from "./pages/insurance/Claim";
+import Stores from "./pages/stores/Stores";
+import Support from "./pages/stores/Support";
+import HR from "./pages/hr/HR";
+import MIS from "./pages/mis/MIS";
+import Quality from "./pages/quality/Quality";
+import ReportIncidentPage from "./pages/quality/ReportIncidentPage";
 
 
 function RequireAuth({ children }: { children: JSX.Element }) {
@@ -58,6 +66,11 @@ function RequirePerm({ module, action = "view", children }: { module: string; ac
   const { can, loading, permsLoading } = useAuth();
   if (loading || permsLoading) return <Spinner />;
   return can(module, action) ? children : <Navigate to="/" replace />;
+}
+function RequireAny({ modules, children }: { modules: string[]; children: JSX.Element }) {
+  const a = useAuth();
+  if (a.permsLoading) return <div className="p-8 text-slate-500">Loading…</div>;
+  return modules.some((m) => a.can(m)) ? children : <Navigate to="/" replace />;
 }
 function PermFromParam() {
   const { module } = useParams();
@@ -113,6 +126,14 @@ export default function App() {
         <Route path="nursing/:id" element={<RequirePerm module="nursing" action="view"><NursingChart /></RequirePerm>} />
         <Route path="rounds" element={<RequirePerm module="ipd" action="view"><RoundsList /></RequirePerm>} />
         <Route path="rounds/:id" element={<RequirePerm module="ipd" action="view"><Rounds /></RequirePerm>} />
+        <Route path="insurance" element={<RequirePerm module="insurance" action="view"><Insurance /></RequirePerm>} />
+        <Route path="insurance/:id" element={<RequirePerm module="insurance" action="view"><Claim /></RequirePerm>} />
+        <Route path="stores" element={<RequirePerm module="inventory" action="view"><Stores /></RequirePerm>} />
+        <Route path="support" element={<RequireAny modules={["inventory", "support", "ipd"]}><Support /></RequireAny>} />
+        <Route path="hr" element={<RequirePerm module="hr" action="view"><HR /></RequirePerm>} />
+        <Route path="mis" element={<RequirePerm module="mis" action="view"><MIS /></RequirePerm>} />
+        <Route path="quality" element={<RequirePerm module="quality" action="view"><Quality /></RequirePerm>} />
+        <Route path="report-incident" element={<ReportIncidentPage />} />
         <Route path="m/:module" element={<PermFromParam />} />
         <Route path="admin/branches" element={<RequireOrgAdmin><Branches /></RequireOrgAdmin>} />
         <Route path="platform" element={<RequirePlatform><Organisations /></RequirePlatform>} />
